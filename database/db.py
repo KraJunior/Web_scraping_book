@@ -1,6 +1,5 @@
 """
 database/db.py — Connexion à la base et fonctions d'insertion.
-
 Usage :
     from database.db import init_db, insert_books, insert_cars
 
@@ -40,7 +39,7 @@ def insert_books(df, Session, source_method="selenium"):
             description = row.get("description"),
             categorie=row.get("categorie"),
             tax=row.get("tax"),
-            nbre_produits_page=row.get("nombre_produit"),
+            nbre_produits_page=row.get("nb_produits_page"),
             source_method=source_method,
         ))
         count += 1

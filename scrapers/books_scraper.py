@@ -15,7 +15,6 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
 from webdriver_manager.chrome import ChromeDriverManager
 from selenium.webdriver.common.by import By
-import google_colab_selenium as gs
 import time
 
 RAW_DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "raw")
@@ -75,37 +74,37 @@ def scrape_books(max_pages: int = 51, save_to_disk: bool = True) -> pd.DataFrame
                 #lancement de la page d'un produit
                     driver.get(livre['lien_produit'])
 
-            # Récuperons le tableau des informations liés à un livre ligne par ligne en
-            # utilisant un dictionnaire
-            table_info = {}
+                    # Récuperons le tableau des informations liés à un livre ligne par ligne en
+                    # utilisant un dictionnaire
+                    table_info = {}
 
-            lignes_table = driver.find_elements(By.CSS_SELECTOR, 'table.table.table-striped tr')
-            for ligne in lignes_table :
-                    titre=ligne.find_element(By.CSS_SELECTOR, 'th').text
-                    valeur=ligne.find_element(By.CSS_SELECTOR, 'td').text
-                    table_info[titre] = valeur
+                    lignes_table = driver.find_elements(By.CSS_SELECTOR, 'table.table.table-striped tr')
+                    for ligne in lignes_table :
+                            titre=ligne.find_element(By.CSS_SELECTOR, 'th').text
+                            valeur=ligne.find_element(By.CSS_SELECTOR, 'td').text
+                            table_info[titre] = valeur
 
 
-            # Nombre de reviews / Description / Type de produit / Taxe
-            nombre_reviews = table_info['Number of reviews']
-            try :
-                description = driver.find_element(By.CSS_SELECTOR, '#product_description + p').text
-            except :
-                description = "Pas de description"
-            categorie = driver.find_element(By.CSS_SELECTOR, 'ul.breadcrumb li:nth-child(3) a').text
-            tax = table_info['tax'].replace('£', '')
+                    # Nombre de reviews / Description / Type de produit / Taxe
+                    nombre_reviews = table_info['Number of reviews']
+                    try :
+                        description = driver.find_element(By.CSS_SELECTOR, '#product_description + p').text
+                    except :
+                        description = "Pas de description"
+                    categorie = driver.find_element(By.CSS_SELECTOR, 'ul.breadcrumb li:nth-child(3) a').text
+                    tax = table_info['tax'].replace('£', '')
 
-            # Ajout des info dans le data_container
-            livre['nombre_reviews'] = nombre_reviews
-            livre['description'] = description
-            livre['categorie'] = categorie
-            livre['tax'] = tax
-            pass
-        
+                    # Ajout des info dans le data_container
+                    livre['nombre_reviews'] = nombre_reviews
+                    livre['description'] = description
+                    livre['categorie'] = categorie
+                    livre['tax'] = tax
+                    pass
+                
     finally:
         driver.quit()
-    # Création du DataFrame
-    df = pd.DataFrame(data_container)
+        # Création du DataFrame
+        df = pd.DataFrame(data_container)
 
     if save_to_disk and not df.empty:
         os.makedirs(RAW_DATA_DIR, exist_ok=True)
