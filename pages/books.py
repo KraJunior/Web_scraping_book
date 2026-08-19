@@ -38,16 +38,26 @@ if "books_raw" in st.session_state:
 
 # ── 2. Téléchargement des données brutes ─────────────────────────────────
 st.header("2. Télécharger les données brutes")
-if "books_raw" in st.session_state:
-    csv_bytes = st.session_state["books_raw"].to_csv(index=False).encode("utf-8")
-    st.download_button(
-        "Télécharger le CSV brut",
-        data=csv_bytes,
-        file_name=f"books_raw_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
-        mime="text/csv",
-    )
+
+nocode_path = os.path.join(
+    os.path.dirname(__file__),
+    "..",
+    "data",
+    "raw",
+    "nocode",
+    "book_scrape_nocode.csv"
+)
+
+if os.path.exists(nocode_path):
+    with open(nocode_path, "rb") as f:
+        st.download_button(
+            "Télécharger le CSV brut",
+            data=f,
+            file_name="book_scrape_nocode.csv",
+            mime="text/csv",
+        )
 else:
-    st.info("Lance d'abord un scraping ci-dessus pour activer le téléchargement.")
+    st.error("Le fichier brut du scraping no-code est introuvable.")
 
 # ── 3. Dashboard des données nettoyées (depuis la base) ──────────────────
 st.header("3. Dashboard — données nettoyées")
@@ -57,7 +67,7 @@ session.close()
 
 if rows:
     df_clean = pd.DataFrame([{
-        "titre_livre": r.titre_livre, "prix": r.prix, "note du produit": r.note_produit,
+        "titre_livre": r.titre_livre, "prix": r.prix, "note_produit": r.note_produit,
         "disponibilite": r.disponibilite, "categorie": r.categorie,
         "source_method": r.source_method,
     } for r in rows])

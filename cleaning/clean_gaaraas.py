@@ -27,8 +27,6 @@ def clean_gaaraas_df(df: pd.DataFrame) -> pd.DataFrame:
         print(f"\n--- {col} ---")
         print(df_gaaraas_clean[col].value_counts().head(10))
 
-        return df.reset_index(drop=True)
-
     # Vérifions les valeurs manquantes
     print("Valeurs manquantes :\n")
     print(df_gaaraas_clean.isnull().sum())
@@ -115,7 +113,7 @@ def clean_gaaraas_df(df: pd.DataFrame) -> pd.DataFrame:
     # Vérification : doit afficher exactement 8 colonnes
     print(df_gaaraas_clean.shape)
     print(df_gaaraas_clean.columns.tolist())
-
+    return df.reset_index(drop=True)
 
 def clean_gaaraas_file(raw_path: str) -> pd.DataFrame:
     df_raw = pd.read_csv(raw_path)

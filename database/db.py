@@ -12,7 +12,7 @@ from sqlalchemy.orm import sessionmaker
 import pandas as pd
 from database.models import Base, Book, Car
 
-DB_PATH = "sqlite:///project.db"
+DB_PATH = "sqlite:///scrape.db"
 
 
 def init_db(db_path: str = DB_PATH):
@@ -67,9 +67,9 @@ def insert_cars(df, Session, source_method="selenium"):
         session.add(Car(
             marque=row.get("marque"),
             modele=row.get("modele"),
-            annee=row.get("annee"),
-            prix=row.get("prix"),
-            kilometrage=row.get("kilometrage"),
+            annee=annee,
+            prix=prix,
+            kilometrage=kilometrage,
             boite_vitesse=row.get("boite_vitesse"),
             region_vente=row.get("region_vente"),
             lien=row.get("lien"),
