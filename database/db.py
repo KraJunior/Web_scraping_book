@@ -67,9 +67,9 @@ def insert_cars(df, Session, source_method="selenium"):
         session.add(Car(
             marque=row.get("marque"),
             modele=row.get("modele"),
-            annee=annee,
-            prix=prix,
-            kilometrage=kilometrage,
+            annee=row.get("annee"),
+            prix=row.get("prix"),
+            kilometrage=row.get("kilometrage"),
             boite_vitesse=row.get("boite_vitesse"),
             region_vente=row.get("region_vente"),
             lien=row.get("lien"),

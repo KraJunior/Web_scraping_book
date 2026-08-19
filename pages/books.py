@@ -22,7 +22,7 @@ engine, Session = init_db()
 
 # ── 1. Scraping en direct ────────────────────────────────────────────────
 st.header("1. Scraping en direct")
-max_pages = st.slider("Nombre de pages à scraper", min_value=1, max_value=50, value=5)
+max_pages = st.slider("Nombre de pages à scraper", min_value=1, max_value=51, value=2)
 
 if st.button("Lancer le scraping", type="primary"):
     with st.spinner("Scraping en cours..."):
@@ -50,12 +50,7 @@ nocode_path = os.path.join(
 
 if os.path.exists(nocode_path):
     with open(nocode_path, "rb") as f:
-        st.download_button(
-            "Télécharger le CSV brut",
-            data=f,
-            file_name="book_scrape_nocode.csv",
-            mime="text/csv",
-        )
+        st.download_button("Télécharger le CSV brut",data=f,file_name="book_scrape_nocode.csv",mime="text/csv",)
 else:
     st.error("Le fichier brut du scraping no-code est introuvable.")
 

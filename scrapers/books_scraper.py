@@ -1,14 +1,10 @@
 """
 scrapers/books_scraper.py — Scraping en direct de Books to Scrape.
-
-Chaque scraping sauvegarde automatiquement un CSV dans data/raw/.
 """
 
 import os
-import time
-from datetime import datetime
-
 import pandas as pd
+
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
@@ -40,45 +36,19 @@ def get_driver() -> webdriver.Chrome:
     )
 
 
-def scrape_books(
-    max_pages: int = 50,
-    save_to_disk: bool = True
-) -> pd.DataFrame:
-    """
-    Scrape Books to Scrape.
-
-    Retourne un DataFrame brut contenant :
-
-    titre_livre
-    prix
-    disponibilite
-    note_produit
-    lien
-    nombre_reviews
-    description
-    categorie
-    tax
-
-    Si save_to_disk=True, le CSV est automatiquement
-    sauvegardé dans data/raw/.
-    """
+def scrape_books(max_pages=51, save_to_disk=True):
 
     driver = get_driver()
 
-    data_books = []
+    # Création du DataFrame final
+    df_book = pd.DataFrame()
 
     try:
 
-        # --------------------------------------------------
-        # 1. PARCOURS DES PAGES
-        # --------------------------------------------------
-
+        # récupération des données sur plusieurs pages
         for index_page in range(1, max_pages + 1):
 
-            url = (
-                "https://books.toscrape.com/catalogue/"
-                f"page-{index_page}.html"
-            )
+            url = f"https://books.toscrape.com/catalogue/page-{index_page}.html"
 
             driver.get(url)
 
@@ -86,22 +56,19 @@ def scrape_books(
             print("PAGE DEMANDÉE :", index_page)
             print("URL ACTUELLE :", driver.current_url)
 
-            containers = driver.find_elements(
-                By.CSS_SELECTOR,
-                "article.product_pod"
-            )
+            containers = driver.find_elements(By.CSS_SELECTOR,"article.product_pod")
+
+            data_container = []
 
             print("NOMBRE DE LIVRES :", len(containers))
 
-            # --------------------------------------------------
-            # 2. RÉCUPÉRATION DES INFORMATIONS DE LA PAGE
-            # --------------------------------------------------
-
+            # Boucle de récupération des informations
+            # disponibles sur chaque container
             for container in containers:
 
                 titre_livre = container.find_element(By.CSS_SELECTOR,"h3 a").get_attribute("title")
 
-                prix = container.find_element(By.CSS_SELECTOR,"p.price_color").text.replace("£", "").strip()
+                prix = container.find_element(By.CSS_SELECTOR,"p.price_color").text.replace("£", "")
 
                 disponibilite = container.find_element(By.CSS_SELECTOR,"p.instock.availability").text.strip()
 
@@ -109,12 +76,23 @@ def scrape_books(
 
                 lien = container.find_element(By.CSS_SELECTOR,"h3 a").get_attribute("href")
 
-                # --------------------------------------------------
-                # 3. ACCÈS À LA PAGE DU PRODUIT
-                # --------------------------------------------------
+                dic_livre = {
+                    "titre_livre": titre_livre,
+                    "prix": prix,
+                    "disponibilite": disponibilite,
+                    "note_produit": note_produit,
+                    "lien": lien
+                }
 
-                driver.get(lien)
+                data_container.append(dic_livre)
 
+            # Boucle de récupération des variables
+            # contenues dans chaque page produit
+            for livre in data_container:
+
+                driver.get(livre["lien"])
+
+                # Tableau des informations du livre
                 table_info = {}
 
                 lignes_table = driver.find_elements(By.CSS_SELECTOR,"table.table.table-striped tr")
@@ -127,85 +105,52 @@ def scrape_books(
 
                     table_info[titre] = valeur
 
-                # --------------------------------------------------
-                # 4. INFORMATIONS COMPLÉMENTAIRES
-                # --------------------------------------------------
+                # Nombre de reviews
+                nombre_reviews = table_info["Number of reviews"]
 
-                nombre_reviews = table_info.get("Number of reviews",None)
-
-                tax = table_info.get("Tax",None
-)
-
-                if tax is not None:
-                    tax = tax.replace("£", "").strip()
-
+                # Description
                 try:
-                    description = driver.find_element(By.CSS_SELECTOR,"#product_description + p").text.strip()
-                except Exception:
+                    description = driver.find_element(
+                        By.CSS_SELECTOR,"#product_description + p").text
+                except:
                     description = "Pas de description"
 
-                categorie = driver.find_element(By.CSS_SELECTOR,"ul.breadcrumb li:nth-child(3) a").text.strip()
+                # Catégorie
+                categorie = driver.find_element(By.CSS_SELECTOR,"ul.breadcrumb li:nth-child(3) a").text
 
-                # --------------------------------------------------
-                # 5. AJOUT DU LIVRE
-                # --------------------------------------------------
+                # Taxe
+                tax = table_info["Tax"].replace("£", "")
 
-                livre = {
-                    "titre_livre": titre_livre,
-                    "prix": prix,
-                    "disponibilite": disponibilite,
-                    "note_produit": note_produit,
-                    "lien": lien,
-                    "nombre_reviews": nombre_reviews,
-                    "description": description,
-                    "categorie": categorie,
-                    "tax": tax
-                }
+                # Ajout des informations
+                # dans le dictionnaire du livre
+                livre["nombre_reviews"] = nombre_reviews
+                livre["description"] = description
+                livre["categorie"] = categorie
+                livre["tax"] = tax
 
-                data_books.append(livre)
+            # Création du DataFrame de la page
+            df_container = pd.DataFrame(data_container)
 
-            # Petite pause entre les pages
-            time.sleep(1)
-
-    finally:
-
-        driver.quit()
-
-    # --------------------------------------------------
-    # 6. CRÉATION DU DATAFRAME
-    # --------------------------------------------------
-
-    df_book = pd.DataFrame(data_books)
-
-    # --------------------------------------------------
-    # 7. SAUVEGARDE CSV
-    # --------------------------------------------------
-
-    if save_to_disk and not df_book.empty:
-
-        os.makedirs(
-            RAW_DATA_DIR,
-            exist_ok=True
-        )
-
-        filename = (
-            f"books_raw_"
-            f"{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
-        )
-
-        filepath = os.path.join(
-            RAW_DATA_DIR,
-            filename
-        )
-
-        df_book.to_csv(
-            filepath,
-            index=False
-        )
+            # Ajout des données de la page
+            # au DataFrame final
+            df_book = pd.concat([df_book, df_container],ignore_index=True)
 
         print("---------------------------------------")
         print("SCRAPING TERMINÉ")
         print("NOMBRE TOTAL DE LIVRES :", len(df_book))
+
+    finally:
+        driver.quit()
+
+    # Sauvegarde du CSV brut
+    if save_to_disk and not df_book.empty:
+
+        os.makedirs(RAW_DATA_DIR,exist_ok=True)
+
+        filepath = os.path.join(RAW_DATA_DIR,"books_raw.csv")
+
+        df_book.to_csv(filepath,index=False)
+
         print("FICHIER :", filepath)
 
     return df_book

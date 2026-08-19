@@ -41,7 +41,7 @@ def scrape_gaaraas(max_pages: int = 100, save_to_disk: bool = True) -> pd.DataFr
         #Création du data frame final
         df_gaaraas = pd.DataFrame()
 
-        for index_page in range(1, 100):
+        for index_page in range(1, max_pages + 1):
         # Ouverture de la page
             url = f'https://www.gaaraas.com/fr/users/dakar-auto?page={index_page}'
             driver.get(url)
@@ -83,16 +83,19 @@ def scrape_gaaraas(max_pages: int = 100, save_to_disk: bool = True) -> pd.DataFr
                     annee = pd.NA
                     marque = pd.NA
                     modele = pd.NA
+
                 # Prix
                 try:
                     prix = container.find_element(By.CSS_SELECTOR, 'span.price').text
                 except:
                     prix = pd.NA
+
                 # Kilométrage
                 try:
                     kilometrage = container.find_element(By.CSS_SELECTOR,'div.ad-vehicle-mileage div.value').text.replace('KM', '')
                 except:
                     kilometrage = pd.NA
+
                 # Type de boîte de vitesse
                 boite_vitesse = container.find_element(By.CSS_SELECTOR, 'div.transmission').text
                 # Région de vente
@@ -111,18 +114,16 @@ def scrape_gaaraas(max_pages: int = 100, save_to_disk: bool = True) -> pd.DataFr
                     'region_vente': region_vente,
                     'lien': lien
                 }
-
                 # Ajout du dictionnaire dans la liste
                 data_container.append(dic_annonce)
 
+            # Création du DataFrame des containers
+            df_container = pd.DataFrame(data_container)
 
-        # Création du DataFrame des containers
-        df_container = pd.DataFrame(data_container)
+            # DataFrame final
+            df_gaaraas = pd.concat([df_gaaraas, df_container],ignore_index=True)
 
-        # DataFrame final
-        df_gaaraas = pd.concat([df_gaaraas, df_container],ignore_index=True)
-
-        print(f"\nScraping terminé : {index_page - 1} pages réelles trouvées, {len(df_gaaraas)} annonces au total")
+        print(f"\nScraping terminé : {len(df_gaaraas)} annonces au total")
     finally:
             driver.quit()
         
