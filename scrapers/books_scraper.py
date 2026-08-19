@@ -45,7 +45,7 @@ def scrape_books(max_pages: int = 51, save_to_disk: bool = True) -> pd.DataFrame
         for page in range(1, max_pages + 1):
             driver.get(base_url.format(page))
 
-            # TODO — colle ici ta logique d'extraction (celle de ton notebook, V1-V9) :
+            # TODO :
             containers = driver.find_elements(By.CSS_SELECTOR, 'article.product_pod')
 
             #Boucle de récupérations des info disponible sur chaque container
@@ -102,9 +102,9 @@ def scrape_books(max_pages: int = 51, save_to_disk: bool = True) -> pd.DataFrame
                     pass
                 
     finally:
-        driver.quit()
-        # Création du DataFrame
-        df = pd.DataFrame(data_container)
+            driver.quit()
+            # Création du DataFrame
+            df = pd.DataFrame(data_container)
 
     if save_to_disk and not df.empty:
         os.makedirs(RAW_DATA_DIR, exist_ok=True)

@@ -15,6 +15,8 @@ CLEANED_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "cleaned")
 
 
 def clean_books_df(df: pd.DataFrame) -> pd.DataFrame:
+
+    # TODO
     # Copie du dataframe
     df_clean = df.copy()
 

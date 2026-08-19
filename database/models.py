@@ -17,8 +17,9 @@ class Book(Base):
     titre_livre = Column(String, nullable=False)
     prix = Column(Float)
     disponibilite = Column(String)
-    lien_produit = Column(String, unique=True)
+    lien = Column(String, unique=True)
     nb_produits_page = Column(Integer)
+    nombre_reviews = Column(Integer)
     note_produit = Column(Integer)
     description = Column(String)
     categorie = Column(String)
@@ -38,6 +39,6 @@ class Car(Base):
     kilometrage = Column(Integer)
     boite_vitesse = Column(String)
     region_vente = Column(String)
-    lien_produit = Column(String),
+    lien = Column(String, unique=True)
     source_method = Column(String)  # "selenium" ou "no-code"
     scraped_at = Column(DateTime, default=datetime.utcnow)
